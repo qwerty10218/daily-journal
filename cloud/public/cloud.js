@@ -46,14 +46,14 @@ async function connect(){
   try{sessionStorage.setItem(tokenKey,token)}catch{}
   $('cloudToken').value='';connected=true;dirty=false;status('已登入；日記修改將自動同步。');buttons();
  }catch(e){pause(e.message+'；本機紀錄保留。')}
- finally{busy=false;document.querySelectorAll('[data-field]').forEach(x=>x.disabled=false)}
+ finally{busy=false}
 }
 // Lock the existing journal during initial synchronization to avoid race with edits.
 async function guardedConnect(){
  if(busy)return;
- const lock=[...document.querySelectorAll('.layout input,.layout textarea,.layout button,.date-controls input,.date-controls button,#import,#applyImport')];
+ const lock=[...document.querySelectorAll('main input,main textarea,main button,dialog input,dialog textarea,dialog button')]; const was=lock.map(x=>x.disabled);
  lock.forEach(x=>x.disabled=true);
- try{await connect()}finally{lock.forEach(x=>x.disabled=false)}
+ try{await connect()}finally{lock.forEach((x,i)=>x.disabled=was[i])}
 }
 $('connectCloud').onclick=guardedConnect;$('syncCloud').onclick=guardedConnect;
 $('disconnectCloud').onclick=()=>{if(busy){status('同步中，完成後再登出');return}if(dirty&&!confirm('尚有本機修改未同步，確定登出？'))return;epoch++;token='';try{sessionStorage.removeItem(tokenKey)}catch{}pause('已登出；本機紀錄仍可使用。');};
@@ -82,7 +82,7 @@ $('organizeAI').onclick=async()=>{
 };
 $('cancelAI').onclick=()=>{proposal=null;$('aiPreview').hidden=true;aiStatus('已取消；原始文字保留。')};
 $('applyAI').onclick=()=>{
- if(!proposal)return;if(current!==proposal.date){aiStatus('請切回 '+proposal.date+' 再確認，避免寫入錯誤日期。');return}
+ if(busy&&!connected){aiStatus('同步中，請完成同步再寫入。');return}if(!proposal)return;if(current!==proposal.date){aiStatus('請切回 '+proposal.date+' 再確認，避免寫入錯誤日期。');return}
  const p=proposal.p;
  for(const n of p.notes){const v=n.text.trim();if(!v||!fieldNames[n.field])continue;const old=draft[n.field]||'';if(!old.includes(v))draft[n.field]=old?old+'\n'+v:v}
  for(const t of p.tasks){const v=t.text.trim();if(!v||!draft.groups[t.group])continue;const old=draft.groups[t.group].find(x=>x.text.trim()===v);if(old){if(t.done)old.done=true}else draft.groups[t.group].push(task(v,t.done===true))}
