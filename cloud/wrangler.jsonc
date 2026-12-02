@@ -16,11 +16,11 @@
     {
       "binding": "DB",
       "database_name": "daily-journal",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "5ea57306-1cdf-4318-9b98-6fe01b291b4c"
     }
   ],
   "vars": {
-    "AI_MODEL": "@cf/meta/llama-3.1-8b-instruct"
+    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
   },
   "observability": {
     "enabled": false
